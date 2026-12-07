@@ -153,7 +153,7 @@ await go('building/bookings'); await shot('12-bookings');
 await as('b1');
 await go('members'); check(await page.locator('select[data-act-change="role"]').count() > 0, 'admin sees roles');
 await go('p/p1'); check(await page.locator('.iq-card').count() === 1 && !(await page.locator('.view').innerText()).includes('Secret coach note'), 'admin sees game results, not coach notes');
-await go('games'); check((await page.locator('[data-act="game-add"]').count()) === 1, 'admin can add his own games');
+await go('games'); check((await page.locator('[data-act="game-add"]').count()) === 1, 'admin can add his own games'); await go('members');
 await page.selectOption('select[data-id="p16"]', 'coach'); await page.waitForTimeout(80);
 await page.check('input[data-act-change="plays"][data-id="c2"]'); await page.waitForTimeout(80);
 await go('stats/players'); check((await page.locator('.view').innerText()).includes('Stefan'), 'player-coach appears among players');
