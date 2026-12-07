@@ -79,8 +79,8 @@ export function reload() {
     q('profiles', 'select=*'), q('availability'), q('events', 'select=*&order=date'), q('rsvps'), q('attendance'), q('match_stats'),
     q('notes', 'select=*&order=created_at'), q('self_ratings'), q('messages', 'select=*&order=created_at.desc&limit=500'),
     q('members', 'select=*'), q('fees'), q('bookings'), q('repairs'), q('invites'), qNew('season_stats', 'select=*&order=apps.desc,minutes.desc'), qNew('app_config'),
-    qNew('game_results', 'select=*&order=created_at.desc&limit=3000'),
-  ]).then(([profiles, avail, events, rsvps, att, mstats, notes, selfs, msgs, members, fees, bookings, repairs, invites, season, config, games]) => {
+    qNew('game_results', 'select=*&order=created_at.desc&limit=3000'), qNew('game_plays', 'select=*&order=at.desc&limit=5000'),
+  ]).then(([profiles, avail, events, rsvps, att, mstats, notes, selfs, msgs, members, fees, bookings, repairs, invites, season, config, games, plays]) => {
     const n = emptyDb(); n.seen = db.seen;
     n.users = profiles.map(p => ({ id: p.id, name: p.name, role: p.role, num: p.num || 0, pos: p.pos || 'MF', lang: p.lang, title: p.title || '', plays: !!p.plays }));
     avail.forEach(a => { n.availability[a.player_id] = { s: a.status, at: a.updated_at }; });
@@ -96,6 +96,7 @@ export function reload() {
     n.bookings = bookings.map(b => ({ id: b.id, title: b.title, date: b.date, time: hm(b.time), who: b.who || '', note: b.note || '' }));
     n.repairs = repairs.map(r => ({ id: r.id, title: r.title, text: r.text || '', status: r.status, by: r.reported_by, at: r.created_at }));
     n.games = games.map(g => ({ id: g.id, pid: g.player_id, game: g.game, level: g.level, score: g.score, acc: g.accuracy, detail: g.detail || {}, at: g.created_at }));
+    n.plays = plays.map(p => ({ pid: p.player_id, game: p.game, at: p.at }));
     n.invites = invites;
     n.season = season;
     n.config = Object.fromEntries(config.map(c => [c.key, c.value]));
@@ -343,6 +344,28 @@ export function addGameResult(m) {
   return x;
 }
 export const gamesOf = pid => (db.games || []).filter(g => g.pid === pid);
+
+// every time someone opens a game (any game, also the ones outside this app); the admin sees who plays what
+export function logPlay(game) {
+  const u = me(); if (!u || !/^[\p{L}\p{N} ._-]{1,40}$/u.test(game)) return;
+  (db.plays ||= []).unshift({ pid: u.id, game, at: new Date().toISOString() }); persist();
+  W(() => R.insert('game_plays', { player_id: u.id, game }));
+}
+// per game: opens, people, last time, and per person (most active first)
+export function playUsage() {
+  const by = {};
+  (db.plays || []).forEach(p => { const g = (by[p.game] ||= { game: p.game, n: 0, last: p.at, people: {} }); g.n++; if (p.at > g.last) g.last = p.at;
+    const x = (g.people[p.pid] ||= { pid: p.pid, n: 0, last: p.at }); x.n++; if (p.at > x.last) x.last = p.at; });
+  return Object.values(by).map(g => ({ ...g, people: Object.values(g.people).sort((a, b) => b.n - a.n) })).sort((a, b) => b.n - a.n);
+}
+
+// games the admin adds himself (a link to something new): 'admin' = only he sees it, to test first; 'all' = everyone
+export const extraGames = () => { try { const v = JSON.parse((db.config || {}).extra_games || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+export function setExtraGames(list) {
+  const value = JSON.stringify(list.slice(0, 30));
+  (db.config ||= {}).extra_games = value; persist();
+  W(() => R.upsert('app_config', [{ key: 'extra_games', value }], 'key'));
+}
 // per game: times played, best score, average accuracy of the last five, last eight accuracies (oldest first)
 export function iqProfile(pid) {
   const all = gamesOf(pid);

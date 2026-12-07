@@ -293,12 +293,28 @@ drop policy if exists push_own on public.push_subs;
 create policy push_own on public.push_subs for all using (user_id = auth.uid()) with check (user_id = auth.uid() and public.is_club());
 drop policy if exists config_read on public.app_config;
 create policy config_read on public.app_config for select using (auth.uid() is not null);
+-- the admin keeps the list of his own added games (links he tests first, then opens to everyone)
+drop policy if exists config_admin_games on public.app_config;
+create policy config_admin_games on public.app_config for all using (public.is_admin() and key = 'extra_games') with check (public.is_admin() and key = 'extra_games');
+
+-- which game was opened by whom and when (any game); only the admin and the person see it
+create table if not exists public.game_plays (
+  id uuid primary key default gen_random_uuid(),
+  player_id uuid not null references public.profiles (id) on delete cascade,
+  game text not null check (length(game) between 1 and 40),
+  at timestamptz not null default now()
+);
+alter table public.game_plays enable row level security;
+drop policy if exists plays_read on public.game_plays;
+create policy plays_read on public.game_plays for select using (player_id = auth.uid() or public.is_admin());
+drop policy if exists plays_own on public.game_plays;
+create policy plays_own on public.game_plays for insert with check (player_id = auth.uid() and public.is_club());
 drop policy if exists season_read on public.season_stats;
 create policy season_read on public.season_stats for select using (public.is_club());
 drop policy if exists season_board on public.season_stats;
 create policy season_board on public.season_stats for all using (public.is_board()) with check (public.is_board());
 drop policy if exists games_read on public.game_results;
-create policy games_read on public.game_results for select using (player_id = auth.uid() or public.is_coach());
+create policy games_read on public.game_results for select using (player_id = auth.uid() or public.is_coach() or public.is_admin());
 drop policy if exists games_own on public.game_results;
 create policy games_own on public.game_results for insert with check (player_id = auth.uid() and public.is_club());
 drop policy if exists games_delete_own on public.game_results;

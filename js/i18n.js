@@ -6,7 +6,7 @@ export const T = {
   tr: {
     appName: 'TTSC Takım', tagline: 'Kulübün kaydı, oyuncunun gelişimi',
     tab_home: 'Ana sayfa', tab_cal: 'Takvim', tab_team: 'Kadro', tab_stats: 'İstatistik', tab_me: 'Ben',
-    role_member: 'Üye', role_player: 'Oyuncu', role_coach: 'Antrenör', role_board: 'Yönetim',
+    games_usage: 'Kim ne oynadı', plays_n: '{n} kez · {p} kişi', last_played: 'son', no_plays: 'Henüz kimse oynamadı.', my_games: 'Eklediğim oyunlar', my_games_hint: 'Yeni bir şey geliştirince linkini buraya ekle. "Sadece ben" seçersen önce sadece sen görürsün; hazır olunca "Herkese aç".', aud_admin: 'Sadece ben (test)', aud_all: 'Herkes', publish_game: 'Herkese aç', hide_game: 'Gizle', add_game: 'Oyun ekle', usage_results_hint: 'Skorlar ve isabet, oyuncunun sayfasındaki futbol zekası kartında.', game_name: 'Adı', game_link: 'Link', game_desc: 'Kısa açıklama', game_audience: 'Kim görsün', game_invalid: 'Ad ve https:// ile başlayan bir link gerekli', game_added: 'Oyun eklendi', test_badge: 'Test', role_member: 'Üye', role_player: 'Oyuncu', role_coach: 'Antrenör', role_board: 'Yönetim',
     login_title: 'Kim olarak giriş yapıyorsun?', login_hint: 'Prototip: herhangi bir kişiyi seçerek o rolün ekranlarını görebilirsin.',
     hello: 'Merhaba', switchUser: 'Kişi değiştir',
     training: 'Antrenman', match: 'Maç', home: 'İç saha', away: 'Deplasman', vs: 'karşı',
@@ -52,7 +52,7 @@ export const T = {
   de: {
     appName: 'TTSC Team', tagline: 'Vereinsdaten und Spielerentwicklung',
     tab_home: 'Start', tab_cal: 'Kalender', tab_team: 'Kader', tab_stats: 'Statistik', tab_me: 'Ich',
-    role_member: 'Mitglied', role_player: 'Spieler', role_coach: 'Trainer', role_board: 'Vorstand',
+    games_usage: 'Wer spielt was', plays_n: '{n}× · {p} Personen', last_played: 'zuletzt', no_plays: 'Noch niemand hat gespielt.', my_games: 'Meine Spiele', my_games_hint: 'Wenn du etwas Neues baust, füge hier den Link ein. Mit „Nur ich“ siehst nur du es zum Testen; wenn es fertig ist: „Für alle freigeben“.', aud_admin: 'Nur ich (Test)', aud_all: 'Alle', publish_game: 'Für alle freigeben', hide_game: 'Ausblenden', add_game: 'Spiel hinzufügen', usage_results_hint: 'Punkte und Trefferquote stehen auf der Spielerseite in der Karte Fußball-IQ.', game_name: 'Name', game_link: 'Link', game_desc: 'Kurze Beschreibung', game_audience: 'Wer sieht es', game_invalid: 'Name und ein Link mit https:// nötig', game_added: 'Spiel hinzugefügt', test_badge: 'Test', role_member: 'Mitglied', role_player: 'Spieler', role_coach: 'Trainer', role_board: 'Vorstand',
     login_title: 'Wer bist du?', login_hint: 'Prototyp: Wähle eine Person, um die Ansicht dieser Rolle zu sehen.',
     hello: 'Hallo', switchUser: 'Person wechseln',
     training: 'Training', match: 'Spiel', home: 'Heim', away: 'Auswärts', vs: 'gegen',
@@ -98,7 +98,7 @@ export const T = {
   en: {
     appName: 'TTSC Team', tagline: 'Club records and player development',
     tab_home: 'Home', tab_cal: 'Calendar', tab_team: 'Squad', tab_stats: 'Stats', tab_me: 'Me',
-    role_member: 'Member', role_player: 'Player', role_coach: 'Coach', role_board: 'Board',
+    games_usage: 'Who plays what', plays_n: '{n}× · {p} people', last_played: 'last', no_plays: 'Nobody has played yet.', my_games: 'My games', my_games_hint: 'When you build something new, add its link here. With "Only me" only you see it, to test first; when it is ready: "Open to everyone".', aud_admin: 'Only me (test)', aud_all: 'Everyone', publish_game: 'Open to everyone', hide_game: 'Hide', add_game: 'Add game', usage_results_hint: 'Scores and accuracy are on the player page, in the football IQ card.', game_name: 'Name', game_link: 'Link', game_desc: 'Short description', game_audience: 'Who sees it', game_invalid: 'Needs a name and a link starting with https://', game_added: 'Game added', test_badge: 'Test', role_member: 'Member', role_player: 'Player', role_coach: 'Coach', role_board: 'Board',
     login_title: 'Who are you?', login_hint: 'Prototype: pick anyone to see that role\'s screens.',
     hello: 'Hi', switchUser: 'Switch person',
     training: 'Training', match: 'Match', home: 'Home', away: 'Away', vs: 'vs',
@@ -144,7 +144,7 @@ export const T = {
   fr: {
     appName: "TTSC Équipe", tagline: "Le suivi du club, la progression du joueur",
     tab_home: "Accueil", tab_cal: "Calendrier", tab_team: "Effectif", tab_stats: "Stats", tab_me: "Moi",
-    role_member: 'Membre', role_player: "Joueur", role_coach: "Entraîneur", role_board: "Comité",
+    games_usage: 'Qui joue à quoi', plays_n: '{n}× · {p} personnes', last_played: 'dernière fois', no_plays: "Personne n'a encore joué.", my_games: 'Mes jeux', my_games_hint: "Quand tu crées quelque chose de nouveau, ajoute son lien ici. Avec « Moi seul », toi seul le vois pour tester ; quand c'est prêt : « Ouvrir à tous ».", aud_admin: 'Moi seul (test)', aud_all: 'Tout le monde', publish_game: 'Ouvrir à tous', hide_game: 'Masquer', add_game: 'Ajouter un jeu', usage_results_hint: 'Les scores et la précision sont sur la page du joueur, dans la carte QI football.', game_name: 'Nom', game_link: 'Lien', game_desc: 'Courte description', game_audience: 'Qui le voit', game_invalid: 'Il faut un nom et un lien commençant par https://', game_added: 'Jeu ajouté', test_badge: 'Test', role_member: 'Membre', role_player: "Joueur", role_coach: "Entraîneur", role_board: "Comité",
     login_title: "Qui es-tu ?", login_hint: "Prototype : choisis n'importe qui pour voir les écrans de ce rôle.",
     hello: "Salut", switchUser: "Changer de personne",
     training: "Entraînement", match: "Match", home: "Domicile", away: "Extérieur", vs: "contre",

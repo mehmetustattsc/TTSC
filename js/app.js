@@ -414,7 +414,8 @@ function playerBody(id, u) {
     <div class="sec-t">${t('last_events')}</div>
     <section class="card"><div class="strip">${recent.map(e => `<a href="#/ev/${e.id}" class="sq ${S.attended(e.id, id) ? 'in' : 'out'}" title="${fmtDate(e.date)} · ${evTitle(e)}">${e.type === 'match' ? ic('ball') : ''}</a>`).join('')}</div>
       <div class="legend small muted"><span class="sq in"></span>${t('attended')} <span class="sq out"></span>${t('missed')} · ${ic('ball')} ${t('match')}</div></section>`;
-  if (!canPrivate) return html;
+  // the admin (who builds the app and its games) sees the game results, nothing else of the private area
+  if (!canPrivate) return html + (S.isAdmin(u) ? `<div class="sec-t">${t('iq_title')}</div>${iqCard(id, false)}` : '');
   html += `<div class="private-note">${ic('lock')} ${t('private_area')}</div>`;
   if (coach && !mine) html += `<button class="btn primary block" data-act="coach-note" data-pid="${id}">${ic('pen')} ${t('write_note')}</button>`;
   const notes = S.notesFor(u, id);
@@ -447,13 +448,52 @@ function iqCard(pid, mine) {
     <div class="row small muted">${t('iq_note')}</div></section>`;
 }
 function viewGames(_, u) {
+  const admin = S.isAdmin(u), lang = getLang();
+  // the admin's own added games: 'admin' ones only he sees (test), 'all' ones everyone sees
+  const extra = S.extraGames().filter(g => admin || g.aud === 'all');
+  const extTile = g => `<a class="tile-m game" href="${esc(g.url)}" target="_blank" rel="noopener" data-act="ext-game" data-g="${esc(g.name)}" style="--c:${g.c || '#E08A00'}">
+      ${g.img ? `<img class="gi" src="${g.img}" alt="" width="64" height="64">` : `<span class="ti">${svg(IC[g.icon || 'flag'])}</span>`}<span class="tl">${esc(g.name)}${g.aud === 'admin' ? ` <i class="test-b">${t('test_badge')}</i>` : ''}</span><small>${esc(typeof g.desc === 'object' ? (g.desc[lang] ?? g.desc.en) : (g.desc || ''))}</small></a>`;
   return `<div class="sec-t">${t('iq_title')}</div><p class="muted small iq-hint">${t('iq_hint')}</p>
     <div class="grid games">${IQ.map(g => `<button type="button" class="tile-m game iq" data-act="play" data-g="${g.id}" style="--c:${g.c}"><span class="ti">${svg(g.icon)}</span><span class="tl">${g.name}</span><small>${t('g_' + g.id.replace('-', '_'))}</small></button>`).join('')}</div>
     <div class="sec-t">${t('iq_mine')}</div>${iqCard(u.id, true)}
     <div class="sec-t">${t('other_games')}</div>
-    <div class="grid games">${GAMES.map(g => `<a class="tile-m game" href="${g.url}" target="_blank" rel="noopener" style="--c:${g.c || '#E08A00'}">
-      ${g.img ? `<img class="gi" src="${g.img}" alt="" width="64" height="64">` : `<span class="ti">${svg(IC[g.icon])}</span>`}<span class="tl">${g.name}</span><small>${g.desc[getLang()] ?? g.desc.en}</small></a>`).join('')}</div>
-    <p class="muted small center">${t('games_soon')}</p>`;
+    <div class="grid games">${[...extra, ...GAMES].map(extTile).join('')}</div>
+    ${admin ? adminGames() : `<p class="muted small center">${t('games_soon')}</p>`}`;
+}
+// admin only: who plays what, and his own games to test or publish
+function adminGames() {
+  const use = S.playUsage(), ago = d => fmtDate(d.slice(0, 10), { day: 'numeric', month: 'short' });
+  const extra = S.extraGames();
+  return `<div class="sec-t">${t('games_usage')}</div>
+    <section class="card list">${use.length ? use.map(g => `<button class="row" data-act="usage" data-g="${esc(g.game)}"><span class="grow"><b>${esc((IQ.find(x => x.id === g.game) || {}).name || g.game)}</b><small>${t('plays_n', { n: g.n, p: g.people.length })} · ${t('last_played')} ${ago(g.last)}</small></span><span class="chev">›</span></button>`).join('')
+      : `<div class="row muted">${t('no_plays')}</div>`}</section>
+    <div class="sec-t">${t('my_games')}</div><p class="muted small">${t('my_games_hint')}</p>
+    ${extra.length ? `<section class="card list">${extra.map((g, i) => `<div class="row"><span class="grow"><b>${esc(g.name)}</b><small>${g.aud === 'admin' ? t('aud_admin') : t('aud_all')}</small></span>
+      <button class="btn sm" data-act="game-aud" data-i="${i}">${g.aud === 'admin' ? t('publish_game') : t('hide_game')}</button><button class="btn sm danger-ghost" data-act="game-del" data-i="${i}" aria-label="${t('delete')}">${ic('x')}</button></div>`).join('')}</section>` : ''}
+    <button class="btn block" data-act="game-add">${ic('flag')} ${t('add_game')}</button>`;
+}
+function usageSheet(game) {
+  const g = S.playUsage().find(x => x.game === game); if (!g) return;
+  const name = (IQ.find(x => x.id === game) || {}).name || game;
+  sheet(`<h3>${esc(name)}</h3><p class="small muted">${t('plays_n', { n: g.n, p: g.people.length })}</p>
+    <section class="card list">${g.people.map(x => { const p = S.user(x.pid); return `<div class="row">${avatar(p, 'sm')}<span class="grow">${esc(p ? p.name : '?')}</span><small class="muted">${x.n}× · ${fmtDate(x.last.slice(0, 10), { day: 'numeric', month: 'short' })}</small></div>`; }).join('')}</section>
+    ${IQ.some(x => x.id === game) ? `<p class="small muted">${t('usage_results_hint')}</p>` : ''}
+    <div class="sheet-btns"><button class="btn" data-act="close-sheet">${t('close')}</button></div>`);
+}
+function addGameSheet() {
+  sheet(`<h3>${t('add_game')}</h3><p class="small muted">${t('my_games_hint')}</p>
+    <label class="fld"><span>${t('game_name')}</span><input id="gnm" maxlength="40"></label>
+    <label class="fld"><span>${t('game_link')}</span><input id="gurl" type="url" inputmode="url" placeholder="https://…"></label>
+    <label class="fld"><span>${t('game_desc')}</span><input id="gds" maxlength="90"></label>
+    <label class="fld"><span>${t('game_audience')}</span><select id="gau"><option value="admin">${t('aud_admin')}</option><option value="all">${t('aud_all')}</option></select></label>
+    ${btns('gok')}`, el => {
+    $('#gok', el).onclick = () => {
+      const name = $('#gnm', el).value.trim(), url = $('#gurl', el).value.trim();
+      if (!name || !/^https:\/\/[^\s"'<>]+$/.test(url)) { toast(t('game_invalid')); return; }
+      S.setExtraGames([{ name, url, desc: $('#gds', el).value.trim(), aud: $('#gau', el).value }, ...S.extraGames().filter(g => g.name !== name)]);
+      closeSheet(); toast(t('game_added')); render();
+    };
+  });
 }
 
 // ---------- club: public links ----------
@@ -846,7 +886,12 @@ document.addEventListener('click', ev => {
   const u = S.me(), a = b.dataset.act;
   switch (a) {
     case 'login': S.login(b.dataset.id); location.hash = '#/'; break;
-    case 'play': openGame(b.dataset.g); break;
+    case 'play': S.logPlay(b.dataset.g); openGame(b.dataset.g); break;
+    case 'ext-game': S.logPlay(b.dataset.g); break; // the link itself opens the game
+    case 'usage': usageSheet(b.dataset.g); break;
+    case 'game-add': addGameSheet(); break;
+    case 'game-aud': { const l = S.extraGames(), g = l[+b.dataset.i]; if (g) { g.aud = g.aud === 'admin' ? 'all' : 'admin'; S.setExtraGames(l); render(); } break; }
+    case 'game-del': { const l = S.extraGames(); l.splice(+b.dataset.i, 1); S.setExtraGames(l); render(); break; }
     case 'play-close': { const own = history.state && history.state.play; closeGame(); if (own) history.back(); break; } // close at once, then drop our history step
     case 'login-lang': localStorage.setItem('ttsc-lang', b.dataset.v); render(); break;
     case 'login-restart': loginStep = 'email'; render(); break;

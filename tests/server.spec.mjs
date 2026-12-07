@@ -199,7 +199,9 @@ try {
   check((await fetch(url + 'rest/v1/game_results', { method: 'POST', headers: H(pTok), body: JSON.stringify({ player_id: psql(`select id from profiles where name = 'Murat Coach'`), game: 'omuz', score: 1, accuracy: 1 }) })).status >= 400, 'player cannot store a result for someone else');
   check((await (await fetch(url + 'rest/v1/game_results?select=id', { headers: H(cTok) })).json()).length === 1, 'coach sees the player\'s game result');
   const aTok = await admin.evaluate(() => JSON.parse(localStorage.getItem('ttsc-session')).access_token);
-  check((await (await fetch(url + 'rest/v1/game_results?select=id', { headers: H(aTok) })).json()).length === 0, 'admin/board does not see game results');
+  check((await (await fetch(url + 'rest/v1/game_results?select=id', { headers: H(aTok) })).json()).length === 1, 'admin sees game results (he develops the games)');
+  check((await fetch(url + 'rest/v1/game_plays', { method: 'POST', headers: H(pTok), body: JSON.stringify({ player_id: pid0, game: 'Pusula' }) })).ok, 'player\'s game opening is logged');
+  check((await (await fetch(url + 'rest/v1/game_plays?select=game', { headers: H(aTok) })).json()).length >= 1 && (await (await fetch(url + 'rest/v1/game_plays?select=game', { headers: H(cTok) })).json()).length === 0, 'only the admin sees who opened which game');
   await coach.fresh('p/' + pid0); check((await coach.text()).includes('70%'), 'coach sees the result on the player\'s profile');
 
   // private coach note: player sees it, admin never does
