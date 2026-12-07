@@ -144,7 +144,7 @@ try {
   check(psql(`select role from profiles where name = 'Yeni Oyuncu'`) === 'pending', 'still pending after intro');
   await admin.fresh(''); check((await admin.text()).match(/onay bekliyor|Freischaltung|approval/i), 'admin sees waiting notice');
   await admin.fresh('members'); await admin.click('[data-act="approve"]'); await admin.waitForSelector('#aok');
-  await admin.fill('#anm', 'Yeni Oyuncu Tam'); await admin.selectOption('#aps', 'AB'); await admin.click('#aok'); await settle();
+  await admin.fill('#anm', 'Yeni Oyuncu Tam'); await admin.selectOption('#arl', 'player'); await admin.selectOption('#aps', 'AB'); await admin.click('#aok'); await settle();
   check(psql(`select role || ':' || name || ':' || pos from profiles where num = 23`) === 'player:Yeni Oyuncu Tam:AB', 'admin approved as player');
   await stranger.fresh(''); check((await stranger.locator('.tile-m').count()) > 0, 'approved person gets into the app');
 
@@ -217,7 +217,7 @@ try {
   const st = await (await fetch(url + 'rest/v1/season_stats?select=name', { headers: { apikey: 'x', Authorization: 'Bearer ' + stTok } })).json();
   check(Array.isArray(st) && st.length === 0, 'stranger cannot read season stats');
   // the same person as a club member: matches and season stats yes; replies, availability, chat no
-  psql(`update profiles set role = 'member' where id = (select id from auth.users where email = 'outsider@ttsc.test')`);
+  psql(`alter table profiles disable trigger profiles_guard_role; update profiles set role = 'member' where id = (select id from auth.users where email = 'outsider@ttsc.test'); alter table profiles enable trigger profiles_guard_role;`);
   {
     const get = async tbl => (await (await fetch(url + 'rest/v1/' + tbl + '?select=*', { headers: { apikey: 'x', Authorization: 'Bearer ' + stTok } })).json());
     check((await get('events')).length > 0 && (await get('season_stats')).length > 0, 'club member reads matches and season stats');
