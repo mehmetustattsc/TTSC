@@ -8,7 +8,7 @@
 -- ---------- people ----------
 create table if not exists public.invites (
   email text primary key,
-  role text not null default 'player' check (role in ('player', 'coach', 'board', 'admin')),
+  role text not null default 'player' check (role in ('member', 'player', 'coach', 'board', 'admin')),
   name text not null,
   num int, pos text check (pos in ('TW', 'AB', 'MF', 'ST')), lang text not null default 'de',
   created_at timestamptz not null default now()
@@ -19,13 +19,18 @@ alter table public.invites add column if not exists plays boolean not null defau
 create table if not exists public.profiles (
   id uuid primary key references auth.users on delete cascade,
   name text not null,
-  role text not null default 'pending' check (role in ('pending', 'player', 'coach', 'board', 'admin')),
+  role text not null default 'pending' check (role in ('pending', 'member', 'player', 'coach', 'board', 'admin')),
   num int, pos text check (pos in ('TW', 'AB', 'MF', 'ST')),
   lang text not null default 'de' check (lang in ('tr', 'de', 'en', 'fr')),
   title text,
   created_at timestamptz not null default now()
 );
 alter table public.profiles add column if not exists plays boolean not null default false;
+-- tables made before the 'member' role existed: widen their role checks
+alter table public.invites  drop constraint if exists invites_role_check;
+alter table public.invites  add constraint invites_role_check check (role in ('member', 'player', 'coach', 'board', 'admin'));
+alter table public.profiles drop constraint if exists profiles_role_check;
+alter table public.profiles add constraint profiles_role_check check (role in ('pending', 'member', 'player', 'coach', 'board', 'admin'));
 
 -- role of the signed-in person (security definer so policies can call it without recursion)
 create or replace function public.my_role() returns text
@@ -33,6 +38,8 @@ language sql stable security definer set search_path = public as
 $$ select coalesce((select role from public.profiles where id = auth.uid()), 'none') $$;
 
 create or replace function public.is_member() returns boolean language sql stable as $$ select public.my_role() in ('player', 'coach', 'board', 'admin') $$;
+-- the whole club: the team plus 'member' (club members outside the team: matches, stats, games, club info; no chat, no availability, no replies)
+create or replace function public.is_club()   returns boolean language sql stable as $$ select public.my_role() in ('member', 'player', 'coach', 'board', 'admin') $$;
 create or replace function public.is_staff()  returns boolean language sql stable as $$ select public.my_role() in ('coach', 'board', 'admin') $$;
 create or replace function public.is_coach()  returns boolean language sql stable as $$ select public.my_role() = 'coach' $$;
 create or replace function public.is_board()  returns boolean language sql stable as $$ select public.my_role() in ('board', 'admin') $$;
@@ -234,7 +241,7 @@ drop policy if exists avail_own on public.availability;
 create policy avail_own on public.availability for all using (player_id = auth.uid() or public.is_coach()) with check (player_id = auth.uid() or public.is_coach());
 
 drop policy if exists events_read on public.events;
-create policy events_read on public.events for select using (public.is_member());
+create policy events_read on public.events for select using (public.is_club());
 drop policy if exists events_write on public.events;
 create policy events_write on public.events for all using (public.is_staff()) with check (public.is_staff());
 
@@ -281,19 +288,19 @@ create policy fees_board on public.fees for all using (public.is_board()) with c
 drop policy if exists bookings_board on public.bookings;
 create policy bookings_board on public.bookings for all using (public.is_board()) with check (public.is_board());
 drop policy if exists logos_read on public.club_logos;
-create policy logos_read on public.club_logos for select using (public.is_member());
+create policy logos_read on public.club_logos for select using (public.is_club());
 drop policy if exists push_own on public.push_subs;
-create policy push_own on public.push_subs for all using (user_id = auth.uid()) with check (user_id = auth.uid() and public.is_member());
+create policy push_own on public.push_subs for all using (user_id = auth.uid()) with check (user_id = auth.uid() and public.is_club());
 drop policy if exists config_read on public.app_config;
 create policy config_read on public.app_config for select using (auth.uid() is not null);
 drop policy if exists season_read on public.season_stats;
-create policy season_read on public.season_stats for select using (public.is_member());
+create policy season_read on public.season_stats for select using (public.is_club());
 drop policy if exists season_board on public.season_stats;
 create policy season_board on public.season_stats for all using (public.is_board()) with check (public.is_board());
 drop policy if exists games_read on public.game_results;
 create policy games_read on public.game_results for select using (player_id = auth.uid() or public.is_coach());
 drop policy if exists games_own on public.game_results;
-create policy games_own on public.game_results for insert with check (player_id = auth.uid() and public.is_member());
+create policy games_own on public.game_results for insert with check (player_id = auth.uid() and public.is_club());
 drop policy if exists games_delete_own on public.game_results;
 create policy games_delete_own on public.game_results for delete using (player_id = auth.uid());
 drop policy if exists repairs_board on public.repairs;

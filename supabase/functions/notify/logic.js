@@ -73,10 +73,12 @@ export function plan({ type, rows = [], profiles, events = [], rsvps = [], today
 
   if (type === 'events' && rows.length) {
     const creator = rows[0].created_by;
-    for (const p of profiles.filter(isMember)) {
+    for (const p of profiles.filter(x => isMember(x) || x.role === 'member')) {
       if (p.id === creator) continue;
-      if (rows.length === 1) push(p, tx(p.lang, 'newEvent'), `${title(rows[0], p.lang)} · ${when(rows[0], p.lang)}`, '#/ev/' + rows[0].id, 'ev-' + rows[0].id);
-      else push(p, tx(p.lang, 'newEvents', { n: rows.length }), rows.slice(0, 3).map(e => `${title(e, p.lang)} · ${when(e, p.lang)}`).join('\n'), '#/cal', 'ev-batch');
+      // club members (not in the team) hear about matches and club events, not trainings
+      const evs = isMember(p) ? rows : rows.filter(e => e.type !== 'training');
+      if (evs.length === 1) push(p, tx(p.lang, 'newEvent'), `${title(evs[0], p.lang)} · ${when(evs[0], p.lang)}`, '#/ev/' + evs[0].id, 'ev-' + evs[0].id);
+      else if (evs.length) push(p, tx(p.lang, 'newEvents', { n: evs.length }), evs.slice(0, 3).map(e => `${title(e, p.lang)} · ${when(e, p.lang)}`).join('\n'), '#/cal', 'ev-batch');
     }
   }
 

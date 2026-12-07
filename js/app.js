@@ -206,7 +206,7 @@ function viewWaiting(u) {
 }
 function viewDemoLogin() {
   return `<div class="login">${loginHead()}<div class="demo-banner">${t('demo_banner')}</div>
-    ${['admin', 'board', 'coach', 'player'].map(g => `<div class="sec-t">${t('role_' + g)}</div><div class="card list">${S.users().filter(u => u.role === g).map(u => `
+    ${['admin', 'board', 'coach', 'player', 'member'].map(g => `<div class="sec-t">${t('role_' + g)}</div><div class="card list">${S.users().filter(u => u.role === g).map(u => `
       <button class="row" data-act="login" data-id="${u.id}">${avatar(u)}<span class="grow"><b>${esc(u.name)}</b><small>${u.role === 'player' ? t('pos_' + u.pos) : esc(u.title || '')} · ${LANGS[u.lang]}</small></span><span class="chev">›</span></button>`).join('')}</div>`).join('')}
     <button class="btn block" data-act="demo-off">${t('login_back_real')}</button></div>`;
 }
@@ -238,7 +238,7 @@ function eventCard(e, u, big = false, hero = false) {
       <span class="ev-date"><b>${new Date(e.date + 'T12:00:00').getDate()}</b><small>${fmtDate(e.date, { month: 'short' })}</small></span>
       <span class="grow"><span class="ev-type">${evIcon(e)} ${evType(e)}${rd ? ` · <em>${rd}</em>` : ''}</span>
         <b class="ev-title">${evTitle(e)}</b><small class="muted">${fmtDate(e.date, { weekday: 'long' })} ${e.time}${e.place ? ' · ' + esc(e.place) : ''}</small></span>
-      ${past ? resultBadge(e) : hero ? `<span class="counts wide"><i class="c-yes"><b>${c.yes}</b>${t('coming')}</i><i class="c-no"><b>${c.no}</b>${t('not_coming')}</i><i class="c-open"><b>${c.open}</b>${t('open')}</i></span>`
+      ${past ? resultBadge(e) : !S.isTeam(u) ? '' : hero ? `<span class="counts wide"><i class="c-yes"><b>${c.yes}</b>${t('coming')}</i><i class="c-no"><b>${c.no}</b>${t('not_coming')}</i><i class="c-open"><b>${c.open}</b>${t('open')}</i></span>`
         : `<span class="counts"><i class="c-yes">${c.yes}</i><i class="c-no">${c.no}</i><i class="c-open">${c.open}</i></span>`}
     </a>
     ${!past && S.isPlaying(u) ? `<div class="rsvp">
@@ -297,6 +297,8 @@ function viewEvent(id, u) {
     const rows = Object.entries(st).map(([pid, s]) => ({ p: S.user(pid), s })).filter(x => x.p).sort((a, b) => b.s.min - a.s.min || a.p.num - b.p.num);
     html += `<div class="sec-t">${t('played')}</div><section class="card list">${rows.map(({ p, s }) => `<a class="row" href="#/p/${p.id}">${avatar(p, 'sm')}<span class="grow">${esc(p.name)}</span><span class="mini-stats">${s.min}'${s.g ? ` <b>${ic('ball')}${s.g > 1 ? '×' + s.g : ''}</b>` : ''}${s.a ? ` <span class="as">A</span>${s.a > 1 ? '×' + s.a : ''}` : ''}${s.y ? ' <i class="yc"></i>' : ''}${s.r ? ' <i class="rc"></i>' : ''}</span></a>`).join('')}</section>`;
   }
+  // club members (not in the team) see the match, not who comes or who is injured
+  if (!S.isTeam(u)) return html;
   const groups = { yes: [], no: [], open: [] };
   S.players().forEach(p => { const r = S.rsvp(e.id, p.id); groups[r ? r.s : 'open'].push({ p, r }); });
   html += `<div class="sec-t">${past ? t('attendance') : t('responses')}</div>`;
@@ -769,14 +771,15 @@ function approveSheet(id) {
   sheet(`<h3>${t('approve')}: ${esc(x.name)}</h3>
     ${fb.length ? `<label class="fld"><span>${t('fb_name')}</span><select id="afb"><option value="">${t('fb_none')}</option>${fb.map(r => `<option ${guess === r ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>` : ''}
     <label class="fld"><span>${t('name')}</span><input id="anm" maxlength="50" value="${esc(guess ? guess.name : x.name)}"></label>
-    <label class="fld"><span>${t('role')}</span><select id="arl">${S.ROLES.map(r => `<option value="${r}" ${r === 'player' ? 'selected' : ''}>${t('role_' + r)}</option>`).join('')}</select></label>
+    <label class="fld"><span>${t('role')}</span><select id="arl">${S.ROLES.map(r => `<option value="${r}" ${r === (guess ? 'player' : 'member') ? 'selected' : ''}>${t('role_' + r)}</option>`).join('')}</select></label>
     <label class="check" id="apw" hidden><input type="checkbox" id="apl"> ${t('also_plays')}</label>
     <div class="two" id="afx"><label class="fld"><span>${t('number')}</span><input id="anu" type="number" inputmode="numeric" min="1" max="99" value="${x.num || ''}"></label>
       <label class="fld"><span>${t('position')}</span><select id="aps">${['TW', 'AB', 'MF', 'ST'].map(p => `<option value="${p}" ${p === 'MF' ? 'selected' : ''}>${t('pos_' + p)}</option>`).join('')}</select></label></div>${btns('aok')}`, el => {
     const rl = $('#arl', el), pl = $('#apl', el);
-    const sync = () => { const p = rl.value === 'player'; $('#apw', el).hidden = p; $('#afx', el).hidden = !p && !pl.checked; };
+    // someone found in the fussball.de squad starts as a player, everyone else as a club member
+    const sync = () => { const p = rl.value === 'player'; $('#apw', el).hidden = p || rl.value === 'member'; if (rl.value === 'member') pl.checked = false; $('#afx', el).hidden = !p && !pl.checked; };
     rl.onchange = sync; pl.onchange = sync; sync();
-    const f = $('#afb', el); if (f) f.onchange = () => { if (f.value) $('#anm', el).value = f.value; };
+    const f = $('#afb', el); if (f) f.onchange = () => { if (f.value) { $('#anm', el).value = f.value; if (rl.value === 'member') { rl.value = 'player'; sync(); } } };
     $('#aok', el).textContent = t('approve');
     $('#aok', el).onclick = () => {
       const name = $('#anm', el).value.trim(); if (!name) return;

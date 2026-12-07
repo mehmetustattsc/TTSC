@@ -136,11 +136,14 @@ export const isStaff = u => !!u && ['coach', 'board', 'admin'].includes(u.role);
 export const isCoach = u => !!u && u.role === 'coach';
 export const isBoard = u => !!u && (u.role === 'board' || u.role === 'admin');
 export const isAdmin = u => !!u && u.role === 'admin';
-export const ROLES = ['player', 'coach', 'board', 'admin'];
+// 'member' = club member who is not in the team (supporters, parents, sponsors): matches, stats, games and club info only
+export const ROLES = ['member', 'player', 'coach', 'board', 'admin'];
+const TEAM = ['player', 'coach', 'board', 'admin'];
+export const isTeam = u => !!u && TEAM.includes(u.role);
 
 // Who may open which module. The same rules are enforced on the server (supabase/schema.sql).
 const PERMS = {
-  cal: ROLES, msg: ROLES, stats: ROLES, games: ROLES, club: ROLES,
+  cal: ROLES, msg: TEAM, stats: ROLES, games: ROLES, club: ROLES,
   players: ['coach', 'board', 'admin'], members: ['board', 'admin'], building: ['board', 'admin'],
 };
 export const can = (u, mod) => !!u && (PERMS[mod] || []).includes(u.role);

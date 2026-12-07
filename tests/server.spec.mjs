@@ -216,6 +216,14 @@ try {
   const stTok = await outsider.evaluate(() => JSON.parse(localStorage.getItem('ttsc-session')).access_token);
   const st = await (await fetch(url + 'rest/v1/season_stats?select=name', { headers: { apikey: 'x', Authorization: 'Bearer ' + stTok } })).json();
   check(Array.isArray(st) && st.length === 0, 'stranger cannot read season stats');
+  // the same person as a club member: matches and season stats yes; replies, availability, chat no
+  psql(`update profiles set role = 'member' where id = (select id from auth.users where email = 'outsider@ttsc.test')`);
+  {
+    const get = async tbl => (await (await fetch(url + 'rest/v1/' + tbl + '?select=*', { headers: { apikey: 'x', Authorization: 'Bearer ' + stTok } })).json());
+    check((await get('events')).length > 0 && (await get('season_stats')).length > 0, 'club member reads matches and season stats');
+    check((await get('rsvps')).length === 0 && (await get('availability')).length === 0 && (await get('messages')).length === 0, 'club member sees no replies, availability or chat');
+    await outsider.fresh(''); check((await outsider.locator('a.tile-m[href="#/msg"]').count()) === 0 && (await outsider.locator('a.tile-m[href="#/cal"]').count()) === 1, 'club member home: calendar, no chat');
+  }
 
   // import link (board): loads season stats; a player is refused
   {

@@ -6,7 +6,7 @@ export const T = {
   tr: {
     appName: 'TTSC Takım', tagline: 'Kulübün kaydı, oyuncunun gelişimi',
     tab_home: 'Ana sayfa', tab_cal: 'Takvim', tab_team: 'Kadro', tab_stats: 'İstatistik', tab_me: 'Ben',
-    role_player: 'Oyuncu', role_coach: 'Antrenör', role_board: 'Yönetim',
+    role_member: 'Üye', role_player: 'Oyuncu', role_coach: 'Antrenör', role_board: 'Yönetim',
     login_title: 'Kim olarak giriş yapıyorsun?', login_hint: 'Prototip: herhangi bir kişiyi seçerek o rolün ekranlarını görebilirsin.',
     hello: 'Merhaba', switchUser: 'Kişi değiştir',
     training: 'Antrenman', match: 'Maç', home: 'İç saha', away: 'Deplasman', vs: 'karşı',
@@ -52,7 +52,7 @@ export const T = {
   de: {
     appName: 'TTSC Team', tagline: 'Vereinsdaten und Spielerentwicklung',
     tab_home: 'Start', tab_cal: 'Kalender', tab_team: 'Kader', tab_stats: 'Statistik', tab_me: 'Ich',
-    role_player: 'Spieler', role_coach: 'Trainer', role_board: 'Vorstand',
+    role_member: 'Mitglied', role_player: 'Spieler', role_coach: 'Trainer', role_board: 'Vorstand',
     login_title: 'Wer bist du?', login_hint: 'Prototyp: Wähle eine Person, um die Ansicht dieser Rolle zu sehen.',
     hello: 'Hallo', switchUser: 'Person wechseln',
     training: 'Training', match: 'Spiel', home: 'Heim', away: 'Auswärts', vs: 'gegen',
@@ -98,7 +98,7 @@ export const T = {
   en: {
     appName: 'TTSC Team', tagline: 'Club records and player development',
     tab_home: 'Home', tab_cal: 'Calendar', tab_team: 'Squad', tab_stats: 'Stats', tab_me: 'Me',
-    role_player: 'Player', role_coach: 'Coach', role_board: 'Board',
+    role_member: 'Member', role_player: 'Player', role_coach: 'Coach', role_board: 'Board',
     login_title: 'Who are you?', login_hint: 'Prototype: pick anyone to see that role\'s screens.',
     hello: 'Hi', switchUser: 'Switch person',
     training: 'Training', match: 'Match', home: 'Home', away: 'Away', vs: 'vs',
@@ -144,7 +144,7 @@ export const T = {
   fr: {
     appName: "TTSC Équipe", tagline: "Le suivi du club, la progression du joueur",
     tab_home: "Accueil", tab_cal: "Calendrier", tab_team: "Effectif", tab_stats: "Stats", tab_me: "Moi",
-    role_player: "Joueur", role_coach: "Entraîneur", role_board: "Comité",
+    role_member: 'Membre', role_player: "Joueur", role_coach: "Entraîneur", role_board: "Comité",
     login_title: "Qui es-tu ?", login_hint: "Prototype : choisis n'importe qui pour voir les écrans de ce rôle.",
     hello: "Salut", switchUser: "Changer de personne",
     training: "Entraînement", match: "Match", home: "Domicile", away: "Extérieur", vs: "contre",
