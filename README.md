@@ -2,7 +2,7 @@
 
 TTSC Buchen için kulüp içi kayıt ve oyuncu gelişimi uygulaması (prototip).
 
-**Aç:** https://mehmetustattsc.github.io/TTSC/
+**Aç:** https://meistergames.github.io/TTSC/
 
 ## Yapı
 

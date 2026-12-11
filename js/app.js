@@ -11,13 +11,13 @@ let installEvt = null; // the browser's install offer (Android/desktop Chrome), 
 
 // The club's own games (each is its own app on GitHub Pages).
 const GAMES = [
-  { name: 'FootWare', url: 'https://mehmetustattsc.github.io/FootWare/', icon: 'ball', c: '#16834A',
+  { name: 'FootWare', url: 'https://meistergames.github.io/FootWare/', icon: 'ball', c: '#16834A',
     desc: { tr: 'Futbol bilgi oyunu: transfer yolu, kim bu, ortak kulüp', de: 'Fußball-Quiz: Transferweg, Wer ist das, gemeinsamer Verein', en: 'Football quiz: transfer path, who is it, shared club', fr: 'Quiz foot : parcours de transferts, qui est-ce, club commun' } },
-  { name: 'Pusula', url: 'https://mehmetustattsc.github.io/Pusula/', img: 'assets/games/pusula.png',
+  { name: 'Pusula', url: 'https://meistergames.github.io/Pusula/', img: 'assets/games/pusula.png',
     desc: { tr: 'Bil ve fethet: bilgi ve strateji', de: 'Wissen und erobern: Quiz und Strategie', en: 'Know and conquer: trivia and strategy', fr: 'Savoir et conquérir : quiz et stratégie' } },
-  { name: 'Sancak', url: 'https://mehmetustattsc.github.io/sancak/', img: 'assets/games/sancak.png',
+  { name: 'Sancak', url: 'https://meistergames.github.io/sancak/', img: 'assets/games/sancak.png',
     desc: { tr: 'Avrupa haritasında sıra tabanlı strateji', de: 'Rundenstrategie auf der Europakarte', en: 'Turn-based strategy on the map of Europe', fr: "Stratégie au tour par tour sur la carte de l'Europe" } },
-  { name: 'Petek Ustası', url: 'https://mehmetustattsc.github.io/puzzle-game/', img: 'assets/games/petek.png',
+  { name: 'Petek Ustası', url: 'https://meistergames.github.io/puzzle-game/', img: 'assets/games/petek.png',
     desc: { tr: 'Arılarla renkli petek bulmacası', de: 'Waben-Farbpuzzle mit Bienen', en: 'Hexagon colour puzzle with bees', fr: 'Puzzle de couleurs en alvéoles avec des abeilles' } },
 ];
 // Football-intelligence games: they live in games/… inside this app, open in an overlay and report
@@ -799,7 +799,7 @@ async function graphicSheet(eid) {
 function qrSheet() {
   sheet(`<h3>${t('join_qr')}</h3><p class="small muted">${t('join_qr_hint')}</p>
     <img class="qr" src="assets/join-qr.svg" alt="QR" width="280" height="280">
-    <p class="center small"><b>mehmetustattsc.github.io/TTSC</b></p>
+    <p class="center small"><b>meistergames.github.io/TTSC</b></p>
     <a class="btn block" href="afis.html" target="_blank" rel="noopener">${ic('print')} ${t('join_poster')}</a>
     <div class="sheet-btns"><button class="btn" data-act="close-sheet">${t('close')}</button></div>`);
 }
